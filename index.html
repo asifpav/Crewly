@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crewly – find your crew</title>
+<meta name="theme-color" content="#101a20"><title>Crewly – find your crew</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f2f5f7;--surf:#fff;--ink:#16252e;--mute:#5d6f7a;--line:#d6e0e5;--teal:#0f5c6b;--ti:#fff;--gold:#f5b83d;--gi:#2a1d00;--soft:#e2edf0;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101a20;--surf:#182630;--ink:#e8f0f3;--mute:#9bb0ba;--line:#2b3d48;--teal:#5cc0d1;--ti:#05222a;--soft:#1f323c;color-scheme:dark}}
+:root{--bg:#101a20;--surf:#182630;--ink:#e8f0f3;--mute:#9bb0ba;--line:#2b3d48;--teal:#5cc0d1;--ti:#05222a;--gold:#f5b83d;--gi:#2a1d00;--soft:#1f323c;color-scheme:dark}
+.sub{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m small{display:block;opacity:.7;font-size:.75rem;margin-top:2px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
 h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
 h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:800}h2{font-size:1.8rem}h3{font-size:1.1rem}
@@ -38,8 +38,8 @@ dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 32px);backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // 1) PASTE YOUR TWO VALUES FROM SUPABASE (Project Settings > API)
-const SUPABASE_URL='https://skewpbbqyaunsdnouvuc.supabase.co/rest/v1/', SUPABASE_KEY='sb_publishable_D_Wmmiia7stWqxMSUxI5ug_K_wJxFJ_';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL='https://skewpbbqyaunsdnouvuc.supabase.co', SUPABASE_KEY='sb_publishable_D_Wmmiia7stWqxMSUxI5ug_K_wJxFJ_';
+const sb=supabase.createClient(SUPABASE_URL.trim().replace(/\/+$/,'').replace(/\/(rest|auth)\/v1.*$/,''),SUPABASE_KEY.trim());
 const SK=['Direction','Cinematography','Editing','AI actor','Screenwriting','Sound design','Music','Acting','Animation','VFX','Voice-over','Social media'];
 const PT=['Social media reel','YouTube video','YouTube short film','Short film','Music video'];
 const COL=['#0f5c6b','#b4562f','#6b4fa0','#2f7d4f','#a03a5e','#3b5fa8'];
@@ -63,7 +63,7 @@ const others=()=>Object.values(P).filter(p=>p.id!==me.id);
 const friends=()=>others().filter(p=>stat(p)==='connected');
 
 const V={
-home:async()=>`<section class="hero"><div><h1>Find the crew for your next film.</h1><p class="lead">Crewly connects directors, cinematographers, editors, AI actors and other makers. See real work and reach, send a request, chat, and build a project together. Free for everyone.</p><a class="btn gold" href="#join">Join free</a></div>
+home:async()=>`<section class="hero"><div><h1>Find the crew for your next film.</h1><p class="lead">Crewly connects directors, cinematographers, editors, AI actors and other makers. See real work and reach, send a request, chat, and build a project together. Free for everyone.</p><div class="row wrap"><a class="btn gold" href="#join" data-act="reg">Join free</a><a class="btn ghost" href="#join" data-act="login">Log in</a></div></div>
 <div class="strip" aria-hidden="true"><div class="card"><b>Mira</b> · Cinematography, VFX</div><div class="card"><b>Arjun</b> · Editing, Sound design</div><div class="card"><b>Sana</b> · AI actor, Animation</div></div></section>
 <section class="three"><div class="card"><h3>Match by skill</h3><p class="mut">Say what you do and who you need. Crewly ranks makers who fit.</p></div><div class="card"><h3>Show your reach</h3><p class="mut">Add YouTube and Instagram counts for a reach score on your profile.</p></div><div class="card"><h3>Build projects</h3><p class="mut">Start a reel or short film, outline the story and invite people.</p></div><div class="card"><h3>Rate and review</h3><p class="mut">Rate people you worked with so good collaborators stand out.</p></div></section>`,
 join:async()=>`<div class="form"><h2>${tab==='register'?'Create your account':'Sign in'}</h2><div class="row" style="margin-bottom:12px"><button class="btn sm ${tab==='register'?'':'ghost'}" data-act="tab" data-v="register">Register</button><button class="btn sm ${tab==='in'?'':'ghost'}" data-act="tab" data-v="in">Sign in</button></div>
@@ -72,14 +72,16 @@ setup:async()=>{const m=prof||{};if(!draft.init)draft={init:1,skills:[...(m.skil
 return `<div class="form"><h2>${prof?'Edit your profile':'Tell us about you'}</h2><form id="pf"><div class="row"><div id="pv">${av({name:m.name||'You',photo:draft.photo})}</div><div><label for="ph" style="margin:0 0 4px">Photo</label><input id="ph" type="file" accept="image/*"></div></div>
 <label for="n">Name</label><input id="n" required value="${esc(m.name)}"><label>Your skills</label><div>${chips(SK,draft.skills,'skills')}</div><label>Opportunities and people you look for</label><div>${chips(SK,draft.seeks,'seeks')}</div>
 <label for="b">About you</label><textarea id="b">${esc(m.bio)}</textarea><div class="two"><div><label for="y">YouTube link</label><input id="y" value="${esc(m.yt)}"></div><div><label for="yf">YouTube subscribers</label><input id="yf" type="number" min="0" value="${m.yt_f||''}"></div><div><label for="i">Instagram handle</label><input id="i" value="${esc(m.ig)}"></div><div><label for="if">Instagram followers</label><input id="if" type="number" min="0" value="${m.ig_f||''}"></div></div>
-<br><button class="btn gold">Save and see matches</button></form></div>`},
+<br><div class="row"><button class="btn gold">Save and view profile</button>${prof?'<a class="btn ghost" href="#me">Cancel</a>':''}</div></form></div>`},
 matches:async()=>{await loadAll();const inc=others().filter(p=>stat(p)==='incoming');
 const list=others().map(p=>[p,match(p)]).sort((a,b)=>b[1]-a[1]);
 return `<h2>Suggested matches</h2>${inc.length?`<div class="card" style="margin-bottom:16px"><h3>Requests for you</h3>${inc.map(p=>`<div class="row" style="margin-top:8px">${av(p)}<b>${esc(p.name)}</b><button class="btn sm gold" data-act="accept" data-v="${p.id}">Accept</button></div>`).join('')}</div>`:''}
 ${list.length?`<div class="grid">${list.map(([p,m])=>card(p,m)).join('')}</div>`:'<div class="card">You are the first one here. Share the link with other makers.</div>'}`},
 chat:async()=>{await loadAll();const f=friends();if(!f.length)return `<h2>Chats</h2><div class="card">No connections yet. Send a request from <a href="#matches">Matches</a>.</div>`;
-if(!f.some(p=>p.id===chatWith))chatWith=f[0].id;const p=P[chatWith];
-return `<h2>Chats</h2><div class="chat"><div>${f.map(c=>`<button class="pick ${c.id===chatWith?'on':''}" data-act="open" data-v="${c.id}"><b>${esc(c.name)}</b><br><span class="mut">${esc(c.skills.join(', '))}</span></button>`).join('')}</div><div class="card"><h3>${esc(p.name)}</h3><div class="msgs" id="ms"></div><form id="cf" class="row"><input id="ct" placeholder="Write a message" aria-label="Message" required><button class="btn">Send</button></form></div></div>`},
+if(!f.some(p=>p.id===chatWith))chatWith=f[0].id;const p=P[chatWith],{last,proj}=await chatMeta(),sp=proj[chatWith];
+return `<h2>Chats</h2><div class="chat"><div>${f.map(c=>`<button class="pick ${c.id===chatWith?'on':''}" data-act="open" data-v="${c.id}"><b>${esc(c.name)}</b><br><span class="mut sub">${esc(last[c.id]?last[c.id].body:c.skills.join(', '))}</span></button>`).join('')}</div><div class="card"><h3>${esc(p.name)}</h3><p class="mut" style="margin:0 0 8px">${sp?`Last project together: <b>${esc(sp.title)}</b> · ${esc(sp.kind)}`:'No shared project yet. Start one in <a href="#projects">Projects</a>.'}</p><div class="msgs" id="ms"></div><form id="cf" class="row"><input id="ct" placeholder="Write a message" aria-label="Message" required><button class="btn">Send</button></form></div></div>`},
+me:async()=>{await loadAll();const p=prof,a=avgs[me.id],rs=await guard(sb.from('reviews').select('*').eq('target_id',me.id).order('created_at',{ascending:false}));
+return `<div class="card"><div class="row wrap">${av(p)}<div><h2 style="margin:0">${esc(p.name)}</h2><span class="score">Reach ${score(p)}</span> <span class="mut">${fmt(p.yt_f)} YouTube · ${fmt(p.ig_f)} Instagram</span></div><a class="btn gold" style="margin-left:auto" href="#setup">Edit profile</a></div><p>${esc(p.bio)}</p><h3>Skills</h3><p>${p.skills.map(s=>`<span class="chip on">${esc(s)}</span>`).join('')}</p><h3>Looking for</h3><p>${p.seeks.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</p><p class="mut">${esc(p.yt)} · ${esc(p.ig)}</p><p class="mut">Rating: <span class="star">${a?stars(a.s/a.n):'No ratings yet'}</span> ${a?`(${a.n})`:''} · Connections: ${friends().length}</p></div><h3 style="margin-top:24px">Reviews</h3>${rs.map(r=>`<div class="card" style="margin-bottom:8px"><span class="star">${stars(r.stars)}</span> <span class="mut">${esc(P[r.author_id]?.name||'')} · would work again: ${r.again}/5</span><br>${esc(r.body)}</div>`).join('')||'<p class="mut">No reviews yet.</p>'}`},
 projects:async()=>{await loadAll();const pr=await guard(sb.from('projects').select('*,project_invites(user_id)').order('created_at',{ascending:false}));
 return `<h2>Projects</h2><div class="two" style="align-items:start"><form id="jp" class="card"><h3>Create a project</h3><label for="pt">Project title</label><input id="pt" required><label for="pk">Type</label><select id="pk">${PT.map(t=>`<option>${t}</option>`).join('')}</select>
 <label for="tl">Story timeline</label><textarea id="tl" placeholder="One beat per line"></textarea><label>People you need</label><div>${chips(SK,pd.roles,'roles')}</div>
@@ -95,12 +97,15 @@ $('#dlg').innerHTML=`<div class="row">${av(p)}<div><h2 style="margin:0">${esc(p.
 ${rs.map(r=>`<div class="card" style="margin-bottom:8px"><span class="star">${stars(r.stars)}</span> <span class="mut">${esc(P[r.author_id]?.name||'')} · would work again: ${r.again}/5</span><br>${esc(r.body)}</div>`).join('')||'<p class="mut">No reviews yet.</p>'}
 ${id!==me.id&&stat(p)==='connected'?`<form id="rf" data-id="${id}"><label for="rs">How good are they at their skill?</label><select id="rs">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} of 5</option>`).join('')}</select><label for="ra">How much do you want to work together again?</label><select id="ra">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} of 5</option>`).join('')}</select><label for="rt">Comment</label><textarea id="rt" required></textarea><div class="row" style="margin-top:12px"><button class="btn gold">Post review</button><button type="button" class="btn ghost" data-act="close">Close</button></div></form>`:`${id!==me.id?'<p class="mut">You can review people once you are connected.</p>':''}<button class="btn ghost" data-act="close">Close</button>`}`;$('#dlg').showModal()}
 async function loadMsgs(){if(!chatWith||!$('#ms'))return;const d=await guard(sb.from('messages').select('*').or(`and(from_id.eq.${me.id},to_id.eq.${chatWith}),and(from_id.eq.${chatWith},to_id.eq.${me.id})`).order('created_at'));
-const ms=$('#ms');ms.innerHTML=d.map(m=>`<div class="m ${m.from_id===me.id?'me':''}">${esc(m.body)}</div>`).join('')||'<p class="mut">Say hello and share what you are working on.</p>';ms.scrollTop=ms.scrollHeight}
+const ms=$('#ms');ms.innerHTML=d.map(m=>`<div class="m ${m.from_id===me.id?'me':''}"><div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</small></div>`).join('')||'<p class="mut">Say hello and share what you are working on.</p>';ms.scrollTop=ms.scrollHeight}
 
+async function chatMeta(){const ms=await guard(sb.from('messages').select('from_id,to_id,body,created_at').or(`from_id.eq.${me.id},to_id.eq.${me.id}`).order('created_at',{ascending:false}).limit(300)),pr=await guard(sb.from('projects').select('title,kind,owner_id,created_at,project_invites(user_id)').order('created_at',{ascending:false}));
+const last={},proj={};ms.forEach(m=>{const o=m.from_id===me.id?m.to_id:m.from_id;if(!last[o])last[o]=m});
+pr.forEach(x=>{const ppl=[x.owner_id,...x.project_invites.map(i=>i.user_id)];if(!ppl.includes(me.id))return;ppl.forEach(o=>{if(o!==me.id&&!proj[o])proj[o]=x})});return{last,proj}}
 async function render(){clearInterval(timer);let r=location.hash.slice(1)||'home';
  if(!me&&!['home','join'].includes(r))r='join';if(me&&!prof)r='setup';if(me&&prof&&['join','home'].includes(r)&&r==='join')r='matches';if(!V[r])r='home';
- const L=me?[['matches','Matches'],['chat','Chats'],['projects','Projects'],['setup','My profile']]:[['join','Join free']];
- $('#nav').innerHTML=L.map(([h,t])=>`<a href="#${h}" class="${r===h?'on':''}">${t}</a>`).join('')+(me?'<a href="#home" data-act="out">Sign out</a>':'');
+ const L=me?[['matches','Matches'],['chat','Chats'],['projects','Projects'],['me','My profile']]:[['join','Join free']];
+ $('#nav').innerHTML=L.map(([h,t])=>`<a href="#${h}"${h==='join'?' data-act="reg"':''} class="${r===h||(h==='me'&&r==='setup')?'on':''}">${t}</a>`).join('')+(me?'<a href="#home" data-act="out">Sign out</a>':'<a href="#join" data-act="login" class="btn gold sm" style="margin-left:6px">Log in</a>');
  try{$('#app').innerHTML=await V[r]();}catch(e){$('#app').innerHTML='<div class="card">Something went wrong. Check your Supabase URL and key, and that schema.sql ran without errors.</div>';return}
  if(r==='chat'){await loadMsgs();timer=setInterval(loadMsgs,4000)}scrollTo(0,0)}
 addEventListener('hashchange',render);
@@ -108,6 +113,8 @@ addEventListener('hashchange',render);
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;try{
  if(a==='tog'){const L=t.dataset.g==='roles'?pd.roles:draft[t.dataset.g],i=L.indexOf(v);i<0?L.push(v):L.splice(i,1);t.classList.toggle('on')}
  else if(a==='inv'){const i=pd.inv.indexOf(v);i<0?pd.inv.push(v):pd.inv.splice(i,1);t.classList.toggle('on')}
+ else if(a==='login'){tab='in';render()}
+ else if(a==='reg'){tab='register';render()}
  else if(a==='tab'){tab=v;render()}
  else if(a==='out'){await sb.auth.signOut()}
  else if(a==='view')profile(v);else if(a==='close')$('#dlg').close();
@@ -119,7 +126,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f==='jf'){const c={email:g('e'),password:$('#pw').value};if(tab==='register'){const r=await sb.auth.signUp(c);if(r.error)return toast(r.error.message);if(!r.data.session)return toast('Check your email to confirm, then sign in')}else{const r=await sb.auth.signInWithPassword(c);if(r.error)return toast(r.error.message)}}
  else if(f==='pf'){if(!draft.skills.length||!draft.seeks.length)return toast('Pick at least one skill and one thing you look for');
   await guard(sb.from('profiles').upsert({id:me.id,name:g('n'),skills:draft.skills,seeks:draft.seeks,bio:g('b'),yt:g('y'),ig:g('i'),yt_f:+g('yf')||0,ig_f:+g('if')||0,photo:draft.photo}));
-  prof=(await guard(sb.from('profiles').select('*').eq('id',me.id).single()));draft={skills:[],seeks:[],photo:null};location.hash='#matches';render()}
+  prof=(await guard(sb.from('profiles').select('*').eq('id',me.id).single()));draft={skills:[],seeks:[],photo:null};location.hash='#me';toast('Profile saved');render()}
  else if(f==='cf'){const b=g('ct');$('#ct').value='';await guard(sb.from('messages').insert({from_id:me.id,to_id:chatWith,body:b}));loadMsgs()}
  else if(f==='jp'){const p=(await guard(sb.from('projects').insert({owner_id:me.id,title:g('pt'),kind:$('#pk').value,timeline:$('#tl').value,roles:pd.roles}).select().single()));
   if(pd.inv.length)await guard(sb.from('project_invites').insert(pd.inv.map(u=>({project_id:p.id,owner_id:me.id,user_id:u}))));pd={roles:[],inv:[]};toast('Project created');render()}
@@ -127,6 +134,6 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 
 async function boot(){const {data:{session}}=await sb.auth.getSession();me=session?.user||null;prof=null;
  if(me){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data}
- if(me&&prof&&!['matches','chat','projects','setup'].includes(location.hash.slice(1)))location.hash='#matches';render()}
+ if(me&&prof&&!['matches','chat','projects','setup','me'].includes(location.hash.slice(1)))location.hash='#matches';render()}
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')boot()});boot();
 </script></body></html>
