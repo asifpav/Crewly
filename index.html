@@ -570,6 +570,7 @@ const rq=(await soft(sb.from('project_requests').select('id,user_id,status,creat
 if(!r){const miss=rq.filter(q=>!P[q.user_id]).map(q=>q.user_id);if(miss.length)(await soft(sb.from('profiles').select('id,name').in('id',miss))).forEach(p=>P[p.id]=P[p.id]||p);const t=String(n.title||'').toLowerCase();r=rq.find(q=>(P[q.user_id]||{}).name&&t.includes(P[q.user_id].name.toLowerCase()))||rq.find(q=>astat(q)==='pending')||rq[0]}
 atab=astat(r);APPLIED=String(r.id);SCR='';return to+'~a-'+r.id}
 const nfDest=n=>{let l=String(n.link||'').trim().replace(/^[^#]*#/,'#');if(l&&l[0]!=='#')l='#'+l;const k=String(n.kind||'').toLowerCase(),r=String(n.ref||'');
+if(l==='#projects'&&/^\d+$/.test(r)&&!/message|chat|connect|friend/.test(k))return '#p-'+r;
 if(l!=='#home'&&/^#(matches|chat|projects|calls|saved|notifs|me|setup|settings|blocked|p-\d+(~a-[\w-]+)?|u-[0-9a-f-]{36})$/i.test(l))return l;
 if(/message|chat/.test(k))return '#chat';
 if(/^connected$|accepted/.test(k)&&/^[0-9a-f-]{36}$/i.test(r))return '#u-'+r;
