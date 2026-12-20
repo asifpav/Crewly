@@ -691,7 +691,8 @@ if(pid){if(/^application$/.test(k)||/applied to/.test(t))return '#p-'+pid;
  if(/chat|message/.test(k)||/team chat/.test(t))return '#p-'+pid+'~chat';
  if(/applied_ok|role|assign|joined|team/.test(k)||/was accepted|your role|joined the team/.test(t))return '#p-'+pid+'~team';
  if(/position/.test(t)&&/filled|open/.test(t))return '#p-'+pid+'~positions';
- if(/update/.test(k))return '#p-'+pid+'~updates';
+ if(/production plan|plan is set|plan was/.test(t))return '#p-'+pid+'~plan';
+ if(/update/.test(k)&&/posted|shared|added|wrote/.test(t))return '#p-'+pid+'~updates';
  return '#p-'+pid}
 if(l!=='#home'&&/^#(matches|chat|projects|calls|saved|notifs|me|setup|settings|blocked|p-\d+|u-[0-9a-f-]{36})$/i.test(l))return l;
 if(/message|chat/.test(k))return '#chat';
