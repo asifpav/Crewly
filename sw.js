@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;          // never touch Supabase, YouTube, fonts
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(C).then(x => x.put('/', c)); return res; })
+    e.respondWith(fetch(r).then(res => { if (u.pathname === '/') { const c = res.clone(); caches.open(C).then(x => x.put('/', c)); } return res; })
       .catch(() => caches.match('/').then(m => m || new Response('You are offline. Reconnect and open Crewly again.', { status: 503, headers: { 'Content-Type': 'text/plain' } }))));
     return;
   }
